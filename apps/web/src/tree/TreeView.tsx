@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { EXTINCTIONS, TIMESCALE, layout, lineage, descendants, lostAt, timeToX, xToTime, ago } from "@genesis/domain";
-import { clock, get, select, set, useApp } from "../store.ts";
+import { clock, get, select, set, useApp, extinctionElapsed } from "../store.ts";
 import { orchestrator, telemetry } from "../runtime.ts";
 import { extinctionPhase } from "../journey.ts";
 import { frameModel, pickRenderer, TONE, type Branch, type Viewport } from "./model.ts";
@@ -95,7 +95,7 @@ export default function TreeView() {
       if (!el || (!s.tree && !s.stress)) return;
       const vp = (orchestrator.get("vp") ?? targetViewport()) as Viewport;
       const w = el.clientWidth, h = el.clientHeight;
-      const ex = s.extinction ? extinctionPhase(orchestrator.now - s.extinction.startedAt, s.reduced) : { phase: "before", f: 0 };
+      const ex = s.extinction ? extinctionPhase(extinctionElapsed(s.extinction), s.reduced) : { phase: "before", f: 0 };
       const xt = timeToX(clock.t);
       let branches: Branch[];
       if (s.stress) {

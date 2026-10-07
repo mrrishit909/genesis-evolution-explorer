@@ -27,7 +27,7 @@ earliest ornithischians), and their ranges are wide on purpose.
 ```bash
 docker compose up --build -d --wait   # web :8471, API :8470, Postgres :55470, mail sink :8472, OTel collector, generator
 make test                             # 35 unit + API tests in Docker against a throwaway Postgres
-make e2e                              # 9 Playwright journeys against the static export (needs Google Chrome)
+make e2e                              # 10 Playwright journeys against the static export (needs Google Chrome)
 make load-test                        # 32 concurrent clients on the tree and fossil queries
 make seed | make reset | make record  # rebuild fixtures / wipe and reseed / re-record the demo video
 ```
@@ -119,7 +119,7 @@ flowchart LR
 | Kiosk player: advances, pauses on input, resumes after the idle period, skips a failing step, loops | pass (unit and e2e) |
 | Coverage (domain + motion) | 98% statements (threshold 85%) |
 | API (12 tests, every body validated against the published OpenAPI 3.1) | authz matrix (no token / unknown / viewer / editor); tenant escape (another institution gets 404 on a tour and its share; RLS blocks a WHERE-less query and a cross-tenant insert; the API role cannot write taxa); idempotency replay and 409; script validation; audit chain; 503 outage; trace propagation; 429 with headers |
-| Playwright (9 journeys) | section 17 walk with deep-link restore; reduced motion and text timeline; keyboard only; museum autoplay, pause, resume and broken-step recovery; offline from the service-worker cache; data-service outage and recovery; GPU context loss and recovery; SVG→Canvas→WebGL handover on a 20,000-leaf tree with first-interactive time; visual baselines of the K-Pg sequence (impact, mid-collapse, aftermath) and the barren Earth |
+| Playwright (10 journeys) | section 17 walk with deep-link restore; reduced motion and text timeline; keyboard only; museum autoplay, pause, resume and broken-step recovery; offline from the service-worker cache; data-service outage and recovery; GPU context loss and recovery; SVG→Canvas→WebGL handover on a 20,000-leaf tree with first-interactive time; visual baselines of the K-Pg sequence (impact, mid-collapse, aftermath) and the barren Earth; Pause motion freezes the sequence mid-collapse |
 
 ## Performance
 

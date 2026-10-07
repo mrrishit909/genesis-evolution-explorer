@@ -48,6 +48,8 @@ export class Orchestrator {
   policy: MotionPolicy = { ...defaultPolicy };
   /** wall-clock-independent time in ms; the caller advances it (frame time, or a fixed step in tests) */
   now = 0;
+  /** motion time in ms: like `now`, but holds while paused (use it to time scripted sequences) */
+  motion = 0;
 
   set(key: string, v: number[]) { this.values.set(key, [...v]); this.tweens.delete(key); }
   get(key: string): number[] | undefined { return this.values.get(key); }
@@ -64,6 +66,7 @@ export class Orchestrator {
   tick(dtMs: number) {
     if (this.policy.paused) { for (const t of this.tweens.values()) t.start += dtMs; this.now += dtMs; return; }
     this.now += dtMs;
+    this.motion += dtMs;
     for (const [k, t] of this.tweens) {
       const f = Math.min(1, (this.now - t.start) / t.duration);
       const w = ease[t.ease](f);

@@ -19,7 +19,7 @@ export interface AppState {
   rate: number;           // deep-time axis units per second
   selected: string | null;
   viewed: string[];
-  extinction: { id: string; startedAt: number } | null;
+  extinction: { id: string; startedAt: number; frozenMs?: number } | null;
   stress: { tree: Tree; layout: Layout } | null;
   kiosk: { on: boolean; idleMs: number; state: KioskState; breakNext: boolean };
   listView: boolean;
@@ -57,6 +57,8 @@ export const say = (announce: string) => set({ announce });
 
 /** The time as rendered (advanced per frame while playing); the store's `time` follows it a few times a second. */
 export const clock = { t: 4500, lastSync: 0 };
+/** Milliseconds into the current extinction sequence (fixed when it was opened frozen). */
+export const extinctionElapsed = (e: { startedAt: number; frozenMs?: number }) => e.frozenMs ?? orchestrator.motion - e.startedAt;
 export function jump(ma: number) { clock.t = Math.max(0, Math.min(4567, ma)); set({ time: clock.t }); }
 /** Advance one frame of playback: toward the present on the deep-time axis. */
 export function advance(dtMs: number, nowMs: number) {
@@ -96,13 +98,14 @@ export function select(id: string | null) {
   say(`Selected ${t.name}, ${t.common}. Lineage: ${path.join(", ")}.`);
 }
 
-/** Start (or, with `at` 0..1, show a fixed point of) an extinction sequence. The sequence runs on the motion clock, so Pause motion freezes it. */
+/** Start an extinction sequence, or with `at` (0 = impact, 0..1 = collapse fraction) show one fixed moment of it. The sequence runs on the
+ *  motion clock, which holds while motion is paused. */
 export function triggerExtinction(id: string, at?: number) {
   const e = EXTINCTIONS.find((x) => x.id === id) ?? state.bundle?.extinctions.find((x) => x.id === id);
   if (!e || !state.tree) return;
   jump(e.age[1] + 0.05);
-  const offset = at === undefined ? 0 : EXTINCTION_MS.impact + Math.max(0, Math.min(1, at)) * EXTINCTION_MS.collapse;
-  set({ extinction: { id, startedAt: orchestrator.now - offset }, playing: false, ...(at === undefined ? {} : { motionPaused: true }) });
+  const frozenMs = at === undefined ? undefined : at === 0 ? EXTINCTION_MS.impact / 2 : EXTINCTION_MS.impact + Math.max(0, Math.min(1, at)) * EXTINCTION_MS.collapse;
+  set({ extinction: { id, startedAt: orchestrator.motion, frozenMs }, playing: false });
   send({ type: "EXTINCT" });
   const lost = lostAt(state.tree, e as ExtinctionFact);
   say(`${e.name} extinction, ${e.age[1]} to ${e.age[0]} million years ago: about ${e.estimatedLossPct}% of species lost. In this tree ${lost.length} lineages end here${lost.length ? `: ${lost.map((t) => t.common).join(", ")}` : ""}.`);

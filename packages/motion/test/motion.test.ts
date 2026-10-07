@@ -42,8 +42,9 @@ describe("orchestrator", () => {
     expect(o.get("x")).toEqual([1]);
     o.policy.reduced = false;
     o.to("x", [3], 1000, "linear");
-    o.policy.paused = true; o.tick(400);
+    o.policy.paused = true; const m0 = o.motion; o.tick(400);
     expect(o.get("x")).toEqual([1]);
+    expect(o.motion).toBe(m0); // the motion clock holds while paused
     o.policy.paused = false; o.tick(500);
     expect(o.get("x")![0]).toBeCloseTo(2, 6);
     o.settle();

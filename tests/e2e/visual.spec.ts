@@ -12,3 +12,14 @@ test("K-Pg sequence: before, mid-collapse, aftermath; barren Earth", async ({ pa
   await page.waitForTimeout(1500);
   await expect(page).toHaveScreenshot("barren-earth.png", { mask: [page.locator(".intro")] });
 });
+
+test("Pause motion freezes the extinction sequence mid-collapse", async ({ page }) => {
+  await ready(page, "/?enter=1&t=100");
+  await page.getByRole("button", { name: /Cretaceous–Paleogene \(K-Pg\)/ }).click();
+  await expect(page.getByText("Lineages collapsing…")).toBeVisible({ timeout: 5000 });
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await page.waitForTimeout(5000); // longer than the whole collapse
+  await expect(page.getByText("Lineages collapsing…")).toBeVisible();
+  await page.getByRole("button", { name: "Resume motion" }).click();
+  await expect(page.getByText("Aftermath")).toBeVisible({ timeout: 6000 });
+});

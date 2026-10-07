@@ -2,7 +2,7 @@
 // Intro chapters, top bar, inspector, extinction panel, geological timeline and banners.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXTINCTIONS, TIMESCALE, ago, rangeText, lineage, descendants, lostAt, queryFossils, recommend, survivorsOf, timeToX, xToTime, unitAt, type TaxonFact } from "@genesis/domain";
-import { get, jump, loadData, provider, select, send, set, setStress, triggerExtinction, useApp } from "../store.ts";
+import { get, jump, loadData, provider, select, send, set, setStress, triggerExtinction, useApp, extinctionElapsed } from "../store.ts";
 import { extinctionPhase, isIntro } from "../journey.ts";
 import { orchestrator } from "../runtime.ts";
 import { n } from "./fmt.ts";
@@ -161,7 +161,7 @@ export function ExtinctionCard() {
   if (!ext || !tree) return null;
   const e = EXTINCTIONS.find((x) => x.id === ext.id)!;
   const lost = lostAt(tree, e), surv = survivorsOf(tree, e);
-  const { phase } = extinctionPhase(orchestrator.now - ext.startedAt, reduced);
+  const { phase } = extinctionPhase(extinctionElapsed(ext), reduced);
   return (
     <section aria-label={`${e.name} extinction`}>
       <p className="rank">mass extinction</p>

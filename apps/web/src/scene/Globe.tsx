@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { BLOCKS, RECON_LIMIT_MA, blockAt, descendants, paleoPosition, surfaceStage } from "@genesis/domain";
 import { shortestAngle } from "@genesis/motion";
-import { clock, get, set, useApp } from "../store.ts";
+import { clock, get, set, useApp, extinctionElapsed } from "../store.ts";
 import { orchestrator, telemetry } from "../runtime.ts";
 import { extinctionPhase } from "../journey.ts";
 
@@ -97,8 +97,8 @@ function Impact() {
     const kpg = ext?.id === "k-pg";
     m.visible = !!kpg;
     if (!kpg) return;
-    const { phase } = extinctionPhase(orchestrator.now - ext!.startedAt, reduced);
-    const f = reduced ? 1 : Math.min(1, (orchestrator.now - ext!.startedAt) / 1600);
+    const { phase } = extinctionPhase(extinctionElapsed(ext!), reduced);
+    const f = reduced ? 1 : Math.min(1, extinctionElapsed(ext!) / 1600);
     m.scale.setScalar(0.01 + 0.09 * f);
     (m.material as THREE.MeshBasicMaterial).opacity = phase === "impact" ? 0.9 : 0.5;
     m.position.copy(site); m.lookAt(site.clone().multiplyScalar(2));
