@@ -1,0 +1,28 @@
+{
+ "note": "headless Chrome, SwiftShader (software GL): frame rate is a floor",
+ "firstInteractiveMs": 228,
+ "rendererSequenceOnZoom": [
+  "webgl",
+  "canvas",
+  "svg"
+ ],
+ "fps": 31,
+ "frameP95Ms": 83.3,
+ "droppedFrames": 43,
+ "longTasks": 5,
+ "lcpMs": 72,
+ "inpMs": 272,
+ "cls": 0.001,
+ "contextLost": 0,
+ "sceneLoadMs": 721,
+ "shaderCompileMs": 3,
+ "render": {
+  "calls": 2,
+  "triangles": 9024,
+  "points": 11,
+  "geometries": 2,
+  "textures": 2,
+  "programs": 4
+ },
+ "objects": 185
+}

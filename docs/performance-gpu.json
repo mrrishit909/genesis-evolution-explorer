@@ -1,0 +1,6 @@
+{
+ "when": "2026-10-06, headless Chrome with Metal (real GPU), MacBook Pro, 1400x860, while other builds ran on the same machine",
+ "curatedTree": { "renderer": "svg", "fps": 60, "frameP95Ms": 16.8, "lcpMs": 112, "inpMs": 48, "during": "time playback from 4.5 Ga" },
+ "stressTree": { "leaves": 20000, "renderer": "webgl", "fps": 60, "frameP95Ms": 16.8, "visibleBranches": 5897, "at": "155 Ma, playing" },
+ "zoom": "on the stress tree, zooming in hands over webgl -> canvas -> svg (tests/e2e/performance.spec.ts)"
+}
